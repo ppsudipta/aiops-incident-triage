@@ -6,22 +6,16 @@ An independent, **advisory-only** incident triage implementation. It ranks evide
 
 ## System design
 
-```text
-Synthetic terminal / Kubernetes / CloudWatch logs
-          |
-          v
-Bounded input + basic credential redaction
-          |
-          v
-Deterministic signal classification + ranked evidence
-          |
-          +--> local JSON / browser demonstration (no cloud calls)
-          |
-          +--> optional AWS Lambda -> Bedrock Converse (derived signals only)
-                                         |
-                                         v
-                                   human review
+```mermaid
+flowchart TD
+A[Synthetic logs] --> B[Limit and redact]
+B --> C[Rank evidence with rules]
+C --> D[Local report]
+C --> E[Optional Bedrock summary]
+D --> F[Human review]
+E --> F
 ```
+
 
 The Python entry point supports manual Lambda events and bounded CloudWatch Logs subscription envelopes. The Terraform example provisions an IAM-invoked Lambda and short-retention log group, **not a public API or automatic subscription**. No infrastructure deployment or paid model invocation has been performed for this lab.
 
@@ -89,3 +83,7 @@ References: [Bedrock Converse API](https://docs.aws.amazon.com/bedrock/latest/AP
 - The browser implements the same signal categories for a useful standalone demo; its results are introductory, not a replacement for the Python tests.
 - Model evaluation is currently limited to mocked request/response behavior. Actual model quality and cost evaluation require controlled, user-approved AWS tests.
 - Planned extensions: labeled evaluation corpus, precision/recall reporting, authenticated ingestion, robust privacy review, human-approved incident workflow and traceability.
+
+## Decision record
+
+Deterministic rules produce the ranking. An optional model can summarize derived signals, but cannot change the ranking or execute remediation. The cost is maintaining rules as log formats change.

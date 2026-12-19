@@ -20,3 +20,15 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Browser rule engine tests
         run: node --test tests/test_browser.js
+  publish:
+    needs: offline-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v0.1.0 ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish verified snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.1.0 · Verified engineering reference" --notes "Reproducible engineering project. See the README for design trade-offs and scope. Validation run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
